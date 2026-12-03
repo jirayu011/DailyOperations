@@ -7,9 +7,9 @@
   <title>GHCC–BHQ | Daily Operations</title>
   <link rel="icon" href="assets/icons/ghcc-premium-favicon.png?v=1">
   <link rel="stylesheet" href="css/daily-operations.css?v=15">
-  <script defer src="js/daily-operations-model.js?v=11"></script>
-  <script defer src="js/daily-operations-source.js?v=10"></script>
-  <script defer src="js/daily-operations-app.js?v=16"></script>
+  <script defer src="js/daily-operations-model.js?v=12"></script>
+  <script defer src="js/daily-operations-source.js?v=11"></script>
+  <script defer src="js/daily-operations-app.js?v=17"></script>
 </head>
 <body>
   <img class='print-background' src='assets/ghcc-culinary-constellation-bg.png' alt='' aria-hidden='true'>
@@ -53,7 +53,10 @@
       <div class="chart-grid"><section class="panel glass"><div class="panel-header"><div><h3>จำนวนถาดแยกมื้อ</h3><p>จาก Tray & Revenue · วันที่เลือก</p></div></div><div id="mealBars"></div></section><section class="panel glass"><div class="panel-header"><div><h3>วันนี้เทียบวันก่อนหน้า</h3><p>เทียบวันปฏิทินก่อนหน้า · ไม่ใช้วันที่ห่างกันแทน</p></div></div><div id="comparison"></div></section></div>
     </section>
     <section id="view-beds" role="tabpanel" aria-labelledby="tab-beds" hidden><div class="section-heading"><div><h2>Bed & Occupancy</h2><p>อัตราครองเตียง = Occupied ÷ Functional</p></div></div><div class="metric-grid" id="bedMetrics"></div><section class="panel glass"><div class="panel-header"><h3>แนวโน้มอัตราครองเตียง</h3><span class="unit">%</span></div><div class="chart" id="bedTrend"></div></section><section class="panel glass"><h3>ข้อมูลเตียงของวันที่เลือก</h3><div id="bedTable"></div></section></section>
-    <section id="view-ipd" role="tabpanel" aria-labelledby="tab-ipd" hidden><div class="section-heading"><div><h2>IPD Service by Type</h2><p>ยอดอาหารแยกสัญชาติ/ประเภท แสดงแยกจากจำนวนถาดที่ใช้คิดรายได้</p></div></div><div id="ipdMetrics" class="metric-grid three"></div><section class="panel glass"><h3>จำนวนอาหารแยกมื้อและประเภท</h3><div id="ipdTable"></div></section></section>
+    <section id="view-ipd" role="tabpanel" aria-labelledby="tab-ipd" hidden><div class="section-heading"><div><h2>IPD Service by Type</h2><p>ยอดอาหารแยกสัญชาติ/ประเภท แสดงแยกจากจำนวนถาดที่ใช้คิดรายได้</p></div></div><div id="ipdMetrics" class="metric-grid three"></div><section class="panel glass"><h3>จำนวนอาหารแยกมื้อและประเภท</h3><div id="ipdTable"></div></section>
+      <section class="panel glass" aria-labelledby="ipdSpecialDayTitle"><div class="panel-header"><div><h3 id="ipdSpecialDayTitle">กลุ่มพิเศษรายวัน</h3><p>แสดงแยกจากยอดถาดตามมื้อ</p></div></div><div id="ipdSpecialDayTable"></div></section>
+      <section class="panel glass" aria-labelledby="ipdSpecialMonthTitle"><div class="panel-header"><h3 id="ipdSpecialMonthTitle">กลุ่มพิเศษรายเดือน</h3></div><div class="filter-group"><label for="ipdSpecialMonth">เดือน</label><select id="ipdSpecialMonth" disabled><option value="">ยังไม่มีข้อมูล</option></select></div><div id="ipdSpecialMonthTable"></div></section>
+    </section>
     <section id="view-trays" role="tabpanel" aria-labelledby="tab-trays" hidden>
       <div class="section-heading"><div><span class="tray-eyebrow">IPD SERVICE · DAILY SUMMARY</span><h2>Tray &amp; Revenue</h2><p>จำนวนอาหารและยอดเงินที่กรอกในชีต · เปรียบเทียบแนวโน้มและดูรายการประจำวัน</p></div><span class="pill" id="trayDateBadge">รอข้อมูล</span></div>
       <div id="trayMetrics" class="metric-grid three tray-summary"></div>

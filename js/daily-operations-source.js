@@ -7,7 +7,8 @@
   const sheetId='1E5QG7wP24MdiQuWP_lNtWjCkHpD6blt17ebDPV9zqmU';
   const sheetUrl=`https://docs.google.com/spreadsheets/d/${sheetId}/edit`;
   function url(tab){
-    const params=new URLSearchParams({tqx:'out:csv',gid:String(tab.gid),headers:'1',range:`A:${String.fromCharCode(64+tab.headers.length)}`,_ts:String(Date.now())});
+    const width=tab.headers.length+(tab.key==='ipd'?M.IPD_SPECIAL.length:0);
+    const params=new URLSearchParams({tqx:'out:csv',gid:String(tab.gid),headers:'1',range:`A:${String.fromCharCode(64+width)}`,_ts:String(Date.now())});
     return `https://docs.google.com/spreadsheets/d/${sheetId}/gviz/tq?${params}`;
   }
   function tableRows(data){

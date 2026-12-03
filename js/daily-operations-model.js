@@ -5,6 +5,7 @@
 })(typeof window === 'undefined' ? globalThis : window, function() {
   'use strict';
   const IPD_TYPES=['TH','Child','West','Halal','JAP'];
+  const IPD_SPECIAL=['MP','ALG','Silver Age','ปลูกถ่ายไข','ภูมิคุ้มกันต่ำ'];
   const TRAY_ITEMS=[
     ...[['Regular',''],['VIP',' VIP'],['TCH',' TCH'],['VIP (Suite)',' VIP (Suite)'],['Elite',' Elite(BIH) + Elite(Maternity)'],['Special Dinner',''],['Morgue',' อาหารเคารพศพ']].flatMap(([category,suffix])=>(category==='Special Dinner'?[['DN','Special Dinner']]:[['BF','Breakfast'],['LN','Lunch'],['DN','Dinner']]).map(([meal,name])=>({label:name+suffix,meal,category}))),
     {label:'White Egg',meal:'Extra',category:'White Egg'},
@@ -100,7 +101,24 @@
       }
       result[tab.key]=rows.filter(r=>!keys[tab.key].length||!duplicates.has(r._key));
     }
+    const dailySpecial=new Map(),duplicateSpecial=new Set();
+    for(const [i,row] of (input.ipd||[]).entries()){
+      const raw=IPD_SPECIAL.map(label=>row[label.toLowerCase()]);
+      if(raw.every(v=>String(v??'').trim()===''))continue;
+      const d=date(row.date),values=raw.map(number),label='IPD กลุ่มพิเศษ แถว '+(i+2);
+      if(!d||row.meal!=='BF'){result.warnings.push(label+': กรอกในแถว BF ของวันที่รายงานเท่านั้น');continue;}
+      if(raw.some((v,j)=>String(v??'').trim()!==''&&(!Number.isInteger(values[j])||values[j]<0))){
+        result.warnings.push(label+': จำนวนต้องเป็นจำนวนเต็มไม่ติดลบ');continue;
+      }
+      if(dailySpecial.has(d)){duplicateSpecial.add(d);result.warnings.push(label+': พบยอดกลุ่มพิเศษซ้ำในวันเดียวกัน');}
+      dailySpecial.set(d,{date:d,values});
+    }
+    result.ipdSpecial=[...dailySpecial.values()].filter(r=>!duplicateSpecial.has(r.date)).sort((a,b)=>a.date.localeCompare(b.date));
     result.dates=[...allDates].sort();return result;
+  }
+  function ipdSpecialMonth(s,month){
+    const rows=(s.ipdSpecial||[]).filter(r=>r.date.slice(0,7)===month);
+    return {rows,totals:IPD_SPECIAL.map((_,i)=>sum(rows.map(r=>r.values[i])))};
   }
   function day(s,d){
     const records=Object.fromEntries(tabs.map(t=>[t.key,s[t.key].filter(r=>r.date===d)]));
@@ -152,5 +170,5 @@
     if(kind==='combinedRevenue')return {dates,unit:'บาท',series:[line('BD & Milk',d=>combinedRevenue(d).feeding),line('Manpower',d=>combinedRevenue(d).manpower),line('Total',d=>combinedRevenue(d).total)]};
     return {dates,unit:'',series:[]};
   }
-  return {IPD_TYPES,TRAY_ITEMS,trayInput,trayReport,tabs,number,date,csv,sum,snapshot,day,priorDay,comparison,windowDates,chooseDate,chartData,combinedRevenue,summarizePeriod};
+  return {IPD_TYPES,IPD_SPECIAL,ipdSpecialMonth,TRAY_ITEMS,trayInput,trayReport,tabs,number,date,csv,sum,snapshot,day,priorDay,comparison,windowDates,chooseDate,chartData,combinedRevenue,summarizePeriod};
 });

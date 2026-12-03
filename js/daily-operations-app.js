@@ -2,7 +2,7 @@
   'use strict';
   const M=window.DailyOperations,S=window.DailyOperationsSource,store=S.createStore();
   const $=id=>document.getElementById(id);
-  let selected='',followLatest=true,customPeriod=false;
+  let selected='',followLatest=true,customPeriod=false,ipdMonth='';
   const mealNames={BF:'Breakfast',LN:'Lunch',DN:'Dinner',Extra:'รายการเสริม'};
   const fmt=(v,digits=0)=>v===null||v===undefined?'—':new Intl.NumberFormat('th-TH',{maximumFractionDigits:digits,minimumFractionDigits:digits}).format(v);
   const money=v=>fmt(v,2);
@@ -132,6 +132,25 @@
     table('totalPeriodTable',['วันที่','BD & Milk (บาท)','รายได้ต่อวัน (บาท)','BD+Milk + รายได้ต่อวัน (บาท)','จำนวนคน'],
       period.rows.map(r=>[dateLabel(r.date),money(r.feeding),money(r.manpower),money(r.total),fmt(r.staff)]),[1,2,3,4]);
   }
+  function renderIPDSpecial(s){
+    const months=[...new Set(s.dates.map(d=>d.slice(0,7)))].reverse();
+    const month=months.includes(ipdMonth)?ipdMonth:selected.slice(0,7);
+    const picker=$('ipdSpecialMonth');
+    picker.replaceChildren(...(months.length?months:['']).map(m=>{
+      const option=el('option',m?new Intl.DateTimeFormat('th-TH',{month:'long',year:'numeric',timeZone:'Asia/Bangkok'}).format(new Date(m+'-01T00:00:00+07:00')):'ยังไม่มีข้อมูล');
+      option.value=m;return option;
+    }));
+    picker.disabled=!months.length;picker.value=month;
+    const cols=['วันที่',...M.IPD_SPECIAL],numeric=[1,2,3,4,5];
+    const daily=s.ipdSpecial.find(r=>r.date===selected);
+    table('ipdSpecialDayTable',cols,selected?[[dateLabel(selected),...M.IPD_SPECIAL.map((_,i)=>fmt(daily?.values[i]))]]:[],numeric);
+    const monthly=M.ipdSpecialMonth(s,month);
+    table('ipdSpecialMonthTable',cols,monthly.rows.length?[
+      ...monthly.rows.map(r=>[dateLabel(r.date),...r.values.map(v=>fmt(v))]),
+      ['รวมเดือน',...monthly.totals.map(v=>fmt(v))]
+    ]:[],numeric);
+    if(monthly.rows.length)$('ipdSpecialMonthTable').querySelector('tbody tr:last-child').style.fontWeight='700';
+  }
   function render(){
     const s=store.snapshot||M.snapshot({});
     if(!s.dates.length)selected='';
@@ -170,6 +189,7 @@
     table('bedTable',['Structure','Functional','Occupied','Occupancy','Non-Thai','Non-Thai Share'],d.summary.length?[[fmt(d.bed.structure),fmt(d.bed.functional),fmt(d.bed.occupied),percent(d.occupancy),fmt(d.bed.non_thai),percent(d.nonThaiShare)]]:[],[0,1,2,3,4,5]);
     metrics('ipdMetrics',['BF','LN','DN'].map(meal=>({label:mealNames[meal],value:fmt(M.sum(d.ipd.filter(r=>r.meal===meal).map(r=>r.qty))),note:'ยอดจาก IPD Service · ถาด'})));
     const cuisines=M.IPD_TYPES;
+    renderIPDSpecial(s);
     table('ipdTable',['ประเภท','Breakfast','Lunch','Dinner','รวมตามที่กรอก'],d.ipd.length?cuisines.map(c=>{const vals=['BF','LN','DN'].map(m=>M.sum(d.ipd.filter(r=>r.cuisine===c&&r.meal===m).map(r=>r.qty)));return [c,...vals.map(v=>fmt(v)),fmt(M.sum(vals))];}):[],[1,2,3,4]);
     metrics('trayMetrics',[{label:'QTY รวม',value:fmt(d.trayQtyTotal),note:'รวมทุกรายการและรายการเสริม'},{label:'Price รวม',value:money(d.trayPriceTotal),note:'บาท · รวมยอดเงินที่กรอกเอง'},{label:'รายการที่บันทึก',value:selected?fmt(d.trayRows.length):'—',note:`จากทั้งหมด ${M.TRAY_ITEMS.length} รายการ`}]);
     $('trayItemCount').textContent=`${M.TRAY_ITEMS.length} รายการ`;
@@ -229,6 +249,7 @@
   });
   $('reportDateSelect').addEventListener('change',e=>{selected=e.target.value;followLatest=false;render();});
   $('rangeSelect').addEventListener('change',render);
+  $('ipdSpecialMonth').addEventListener('change',e=>{ipdMonth=e.target.value;renderIPDSpecial(store.snapshot||M.snapshot({}));});
   ['feedingChartMetric','trayChartMetric','chartSection'].forEach(id=>$(id).addEventListener('change',render));
   $('latestButton').addEventListener('click',()=>{followLatest=true;render();});
   $('refreshButton').addEventListener('click',refresh);
