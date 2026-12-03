@@ -13,12 +13,12 @@
     {label:'อาหารฝึกกลืน',meal:'Extra',category:'Dysphagia Diet'}
   ];
   const tabs = [
-    {key:'summary',name:'Daily Summary',gid:0,headers:['date','menu_day','structure','functional','occupied','non_thai']},
-    {key:'ipd',name:'IPD Service',gid:101,headers:['date','meal','th','child','west','halal','jap']},
-    {key:'trays',name:'Tray & Revenue',gid:102,headers:['date','item','qty','price']},
-    {key:'feeding',name:'BD & Milk',gid:103,headers:['date','item','qty','unit_price']},
-    {key:'manpower',name:'Manpower',gid:104,headers:['date','section','bf_revenue','ln_revenue','dn_revenue','other','manpower','total_revenue']},
-    {key:'feedback',name:'Feedback',gid:105,headers:['date','section','feedback','status']}
+    {key:'summary',name:'Daily Summary',gid:61000,headers:['date','menu_day','structure','functional','occupied','non_thai']},
+    {key:'ipd',name:'IPD Service',gid:61101,headers:['date','meal','th','child','west','halal','jap']},
+    {key:'trays',name:'Tray & Revenue',gid:61102,headers:['date','item','qty','price']},
+    {key:'feeding',name:'BD & Milk',gid:61103,headers:['date','item','qty','unit_price']},
+    {key:'manpower',name:'Manpower',gid:61104,headers:['date','section','bf_revenue','ln_revenue','dn_revenue','other','manpower','total_revenue']},
+    {key:'feedback',name:'Feedback',gid:61105,headers:['date','section','feedback','status']}
   ];
   const keys={summary:['date'],ipd:['date','meal','cuisine'],trays:['date','item'],feeding:['date','item'],manpower:['date','section'],feedback:[]};
   const numeric={summary:['structure','functional','occupied','non_thai'],ipd:['qty'],trays:['qty','price'],feeding:['qty','unit_price'],manpower:['bf_revenue','ln_revenue','dn_revenue','other','manpower'],feedback:[]};
